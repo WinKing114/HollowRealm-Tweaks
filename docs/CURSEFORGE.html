@@ -1,52 +1,48 @@
 <p style="text-align:center;">
   <img src="https://img.shields.io/badge/Minecraft-1.20.1-5b9c51?style=flat" alt="Minecraft 1.20.1" />
-  <img src="https://img.shields.io/badge/Forge-47.4.x-5b9c51?style=flat" alt="Forge 47.4.x" />
-  <img src="https://img.shields.io/badge/Java-17-5b9c51?style=flat" alt="Java 17" />
-  <a href="https://github.com/WinKing114/HollowRealm-Tweaks/issues"><img src="https://img.shields.io/badge/GitHub-Issues-5b9c51?style=flat" alt="GitHub Issues" /></a>
-  <img src="https://img.shields.io/badge/License-All%20Rights%20Reserved-5b9c51?style=flat" alt="All Rights Reserved" />
+  <img src="https://img.shields.io/badge/Forge-47.x-5b9c51?style=flat" alt="Forge 47.x" />
+  <a href="https://github.com/WinKing114/HollowRealm-Tweaks"><img src="https://img.shields.io/badge/GitHub-Source-5b9c51?style=flat" alt="GitHub source" /></a>
+  <a href="https://www.curseforge.com/minecraft/mc-mods/hollowrealm-tweaks"><img src="https://img.shields.io/badge/CurseForge-Download-5b9c51?style=flat" alt="CurseForge" /></a>
+  <a href="https://www.paypal.com/cgi-bin/webscr?cmd=_donations&amp;business=dubole114@gmail.com"><img src="https://img.shields.io/badge/PayPal-Donate-5b9c51?style=flat" alt="PayPal" /></a>
 </p>
 
-<p><strong>HollowRealm Tweaks</strong> is a lightweight, high-priority <strong>in-memory server-data compatibility mod</strong> built for the <strong>HollowRealm</strong> modpack on <strong>Minecraft 1.20.1 (Forge)</strong>. It repairs broken global loot modifier conditions, overwritten crafting recipes, and unguarded optional-mod affixes via Forge's <code>AddPackFindersEvent</code> (<code>hollowrealm_tweaks:compat</code>, positioned at <code>TOP</code>)&mdash;with zero Mixins, zero disk OpenLoader files, and zero gameplay rebalancing.</p>
+<p><strong>HollowRealm Tweaks</strong> is the compatibility layer HollowRealm uses to stop other mods' data files from breaking each other on <strong>Minecraft 1.20.1 (Forge)</strong>. The pack's mods ship loot conditions, recipes, and affixes that only fail once they are installed together, and this mod repairs those files in memory at load time. It changes no drop rate, recipe, or stat value of its own.</p>
 
-<p>Install this mod if you play HollowRealm (or run the same mod combination) and want broken upstream data resources repaired safely at runtime without changing original drops, outputs, or affix values. Code-level and Mixin crash fixes live separately in <a href="https://www.curseforge.com/minecraft/mc-mods/hollowrealm-fixes" rel="nofollow">HollowRealm Fixes</a>.</p>
+<p>It is built for pack makers and server owners. Players who join a server running it have nothing to configure, and clients need the jar only for the Fabled Reforging Table integration. Code-level crash fixes for the same pack live separately in <a href="https://www.curseforge.com/minecraft/mc-mods/hollowrealm-fixes" rel="nofollow">HollowRealm Fixes</a>.</p>
 
 <h2>What's Included</h2>
 <hr />
-<p>Every patch verifies the exact <strong>SHA-256 fingerprint</strong> of the installed target JSON files and <strong>fails closed</strong>: if an upstream mod is absent, updated, or already fixed, that patch skips cleanly without affecting other overrides.</p>
+<p>The data patches register as an in-memory <code>SERVER_DATA</code> pack (<code>hollowrealm_tweaks:compat</code>) at <code>TOP</code> priority. The two integrations are Mixins gated on installed mod versions and target class SHA-256 fingerprints. Every patch fails closed: if a target mod is absent, updated, or already fixed, that patch skips without touching anything else.</p>
 <ul>
-  <li><strong>Critters and Companions Clam Loot Condition Repair:</strong> Fixes <code>crittersandcompanions:loot_modifiers/inject_clams.json</code> (v2.3.5) by rewriting three invalid <code>neoforge:loot_table_id</code> condition IDs to Forge 1.20.1's <code>forge:loot_table_id</code>, restoring clam drops in shipwrecks while keeping the original 10% chance and tables.</li>
-  <li><strong>Annihilation Bottle Recipe Restoration:</strong> Detects when <code>legendary_delicacies</code> shadows <code>legendary_monsters:recipes/bottle_of_annihilation.json</code> with <code>minecraft:air</code> and restores Legendary Monsters' audited 8-bottle crafting recipe.</li>
-  <li><strong>Fallen Gems &amp; Affixes Optional Gun Affix Guard:</strong> When <code>scguns</code> is absent and <code>placebo</code> <code>8.6.3</code> is loaded, adds native <code>forge:mod_loaded("scguns")</code> conditions to four optional gun attribute affixes so Placebo skips them cleanly before decoding without altering the remaining 98+ affixes.</li>
-  <li><strong>Fallen Gems &amp; Affixes Compat Gem &amp; Extra Bonus Repairs:</strong> Adds <code>forge:mod_loaded("additional_attributes")</code> to <code>gems/compat/spell_lightning.json</code> and strips the unguarded <code>additional_attributes:innate_spell/irons_spellbooks/devour</code> bonus from <code>gems/compat/hemolith_shard.json</code> when <code>additional_attributes</code> is absent (preserving both <code>irons_spellbooks</code> bonuses so <code>hemolith_shard</code> and its extra gem bonuses register cleanly), and gates <code>extra_gem_bonuses/compat/hemolith_shard_leggings.json</code> with <code>forge:false</code> for <code>traveloptics</code> <code>7.2.0</code> (where <code>traveloptics:assassin</code> was removed).</li>
+  <li><strong>Clam loot conditions:</strong> Critters and Companions ships <code>neoforge:loot_table_id</code> condition IDs that Forge 1.20.1 cannot read, so shipwreck clams never drop. The patch rewrites them to <code>forge:loot_table_id</code> and leaves the chance and the tables alone.</li>
+  <li><strong>Bottle of Annihilation:</strong> Legendary Delicacies shadows Legendary Monsters' recipe with a <code>minecraft:air</code> output. The patch restores the 8-bottle recipe when that shadow is present.</li>
+  <li><strong>Gun affixes without Scguns:</strong> Four gun attribute affixes in Fallen Gems &amp; Affixes fail to decode when Scguns is absent. The patch adds a <code>forge:mod_loaded("scguns")</code> condition so Placebo skips them cleanly, and the other affixes keep their values.</li>
+  <li><strong>Broken compat gems:</strong> <code>gems/compat/spell_lightning.json</code> and <code>gems/compat/hemolith_shard.json</code> expect bonuses from <code>additional_attributes</code>, which this pack lacks. The patch gates the first with <code>forge:mod_loaded("additional_attributes")</code> and drops the unguarded bonus from the second, so the gem and its <code>irons_spellbooks</code> bonuses still register.</li>
+  <li><strong>Hemolith leggings:</strong> <code>extra_gem_bonuses/compat/hemolith_shard_leggings.json</code> still points at <code>traveloptics:assassin</code>, an effect Traveloptics no longer registers. The patch disables that one bonus with <code>forge:false</code> instead of letting the registry throw.</li>
+  <li><strong>Ancient Material at the Fabled Table:</strong> The Fabled Reforging Table only takes Fabled material. The patch accepts <code>apotheosis:ancient_material</code>, offers three deterministic Ancient choices, and charges the same sigil, material, and single-level XP costs as Apotheosis' reforging menu, while <code>fallen_gems_affixes:fabled_material</code> keeps its behavior.</li>
+  <li><strong>Scroll rarity:</strong> Iron's Spellbooks' rarity table ends at Legendary, so Forbidden Tiers' Mythic and Ancient tiers fall outside it. The patch applies a seven-tier weight table and clamps each spell to its own rarity band, so early chests stay out of the top tiers.</li>
+  <li><strong>Starter books:</strong> New players get a Patchouli guide, the Ars Nouveau Worn Notebook, and Enigmatic Legacy's Acknowledgment alongside the Eccentric Tome. The patch blocks those three at login and sweeps them once from existing inventories, keeping the Tome, spell books, gear, and curios.</li>
 </ul>
-
-<h2>Fixes vs. Tweaks &mdash; Which One Do You Need?</h2>
-<hr />
-<p>HollowRealm's custom maintenance is split cleanly into two complementary mods with zero overlapping targets:</p>
-<ul>
-  <li><strong><a href="https://www.curseforge.com/minecraft/mc-mods/hollowrealm-fixes" rel="nofollow">HollowRealm Fixes</a></strong> (<code>hollowrealm_performance_compat</code>) &mdash; <strong>Code &amp; Mixin layer</strong>: fixes crashes, thread-safety races, Goety &amp; FancyMenu frame allocation spikes, JEI socketing display, and the optional CoO/Structurify coremod conflict.</li>
-  <li><strong>HollowRealm Tweaks</strong> (<code>hollowrealm_tweaks</code>) &mdash; <strong>In-memory Server Data layer</strong>: repairs clam loot condition IDs, restores the shadowed annihilation bottle recipe, gates optional Scguns affixes when Scguns is absent, and repairs three Fallen Gems &amp; Affixes compat gem/extra-gem-bonus files.</li>
-</ul>
-<p>Both mods are designed and verified to run together safely.</p>
 
 <h2>Requirements &amp; Compatibility</h2>
 <hr />
 <ul>
-  <li><strong>Environment:</strong> Minecraft <strong>1.20.1</strong> &middot; Forge <code>[47.4.16, 48)</code> (verified on Forge <strong>47.4.29</strong>) &middot; <strong>Java 17</strong>.</li>
-  <li><strong>Multiplayer / Side:</strong> Uses <code>IGNORE_ALL_VERSION</code> and registers only <code>SERVER_DATA</code> resources (<code>hollowrealm_tweaks:compat</code>), avoiding false client/server version rejections.</li>
-  <li><strong>Optional Target Mods:</strong> All target mods (Critters and Companions, Legendary Monsters, Legendary Delicacies, Fallen Gems &amp; Affixes, Placebo) are optional and independently SHA-256 gated. Overrides are cached once per JVM process.</li>
+  <li><strong>Environment:</strong> Minecraft <strong>1.20.1</strong> &middot; Forge <strong>47.x</strong> &middot; <strong>Java 17</strong>.</li>
+  <li><strong>Side:</strong> The data patches and the starter book cleanup run on the logical server. Add the jar to clients as well when you use the Fabled Reforging Table integration, because that patch edits menu code that runs on both sides. <code>displayTest</code> is set so a client without the mod does not fail the version check.</li>
+  <li><strong>Optional target mods:</strong> Critters and Companions, Legendary Monsters, Legendary Delicacies, Fallen Gems &amp; Affixes, Apotheosis, Ancient Reforging, Iron's Spellbooks, and Forbidden Tiers are all optional and independently gated. Nothing is required beyond Forge and Minecraft.</li>
+  <li><strong>Config:</strong> Spell weights are read from <code>config/hollowrealm-tweaks-spell-rarities.json</code> when that file exists and from the built-in defaults otherwise. The data patches need no config.</li>
 </ul>
 
 <h2>Related Projects</h2>
 <hr />
 <ul>
-  <li><a href="https://www.curseforge.com/minecraft/mc-mods/hollowrealm-fixes" rel="nofollow"><strong>HollowRealm Fixes</strong></a> (<a href="https://github.com/WinKing114/HR-Fixes" rel="nofollow">GitHub</a>) &mdash; Companion code-level &amp; Mixin compatibility mod for HollowRealm (<code>2.1.0</code>).</li>
-  <li><a href="https://www.curseforge.com/minecraft/mc-mods/crosshairbobbing-fixed" rel="nofollow"><strong>CrosshairBobbing Fixed</strong></a> (<a href="https://github.com/WinKing114/CrosshairBobbing-Fixed" rel="nofollow">GitHub</a>) &mdash; Keeps crosshair view bobbing and action animations (walking, attacking, breaking blocks, charging, eating, and drinking) while fixing Quilt/loader startup crashes and Forge 1.20.x HUD transform glitches.<br /><em>Original mod attribution: Unofficial bug-fix fork of <strong>Crosshair Bobbing</strong> by <strong>Krash220</strong> (<a href="https://www.curseforge.com/minecraft/mc-mods/xbob" rel="nofollow">CurseForge</a> &middot; <a href="https://modrinth.com/mod/xbob" rel="nofollow">Modrinth</a> &middot; <a href="https://github.com/Krash220/CrosshairBobbingMod" rel="nofollow">GitHub</a>).</em></li>
+  <li><a href="https://www.curseforge.com/minecraft/mc-mods/hollowrealm-fixes" rel="nofollow"><strong>HollowRealm Fixes</strong></a> (<a href="https://github.com/WinKing114/HR-Fixes" rel="nofollow">GitHub</a>) &mdash; the code-level crash-fix layer for the same pack.</li>
+  <li><a href="https://www.curseforge.com/minecraft/mc-mods/crosshairbobbing-fixed" rel="nofollow"><strong>CrosshairBobbing Fixed</strong></a> (<a href="https://github.com/WinKing114/CrosshairBobbing-Fixed" rel="nofollow">GitHub</a>) &mdash; keeps crosshair view bobbing and action animations while fixing Quilt/loader startup crashes and Forge 1.20.x HUD transform glitches.<br /><em>Original mod attribution: unofficial bug-fix fork of <strong>Crosshair Bobbing</strong> by <strong>Krash220</strong> (<a href="https://www.curseforge.com/minecraft/mc-mods/xbob" rel="nofollow">CurseForge</a> &middot; <a href="https://modrinth.com/mod/xbob" rel="nofollow">Modrinth</a> &middot; <a href="https://github.com/Krash220/CrosshairBobbingMod" rel="nofollow">GitHub</a>).</em></li>
 </ul>
 
 <h2>Feedback &amp; Issue Reporting</h2>
 <hr />
-<p>View version-by-version changes in the <a href="https://github.com/WinKing114/HollowRealm-Tweaks/blob/main/CHANGELOG.md" rel="nofollow">Changelog</a> or grab source releases on <a href="https://github.com/WinKing114/HollowRealm-Tweaks/releases" rel="nofollow">GitHub Releases</a>. Found an upstream update that needs a new fingerprint audit? Open an issue on <a href="https://github.com/WinKing114/HollowRealm-Tweaks/issues" rel="nofollow">GitHub Issues</a> with your <code>latest.log</code> / <code>debug.log</code> and installed mod versions.</p>
+<p>Version-by-version changes are in the <a href="https://github.com/WinKing114/HollowRealm-Tweaks/blob/main/CHANGELOG.md" rel="nofollow">Changelog</a>, and source releases are on <a href="https://github.com/WinKing114/HollowRealm-Tweaks/releases" rel="nofollow">GitHub Releases</a>. Found an upstream update that needs a new fingerprint audit? Open an issue on <a href="https://github.com/WinKing114/HollowRealm-Tweaks/issues" rel="nofollow">GitHub Issues</a> with your <code>latest.log</code> / <code>debug.log</code> and installed mod versions.</p>
 
 <h2>License &amp; Credits</h2>
 <hr />
