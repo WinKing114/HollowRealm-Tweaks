@@ -1,78 +1,98 @@
 # Changelog
 
-All notable changes to **HollowRealm Tweaks** (`hollowrealm_tweaks`) are documented here.
+Player-facing notes for HollowRealm Tweaks, newest first. The engineering record lives in [docs/CHANGELOG-TECHNICAL.md](docs/CHANGELOG-TECHNICAL.md).
 
 ## [1.3.0] - 2026-11-29
 
-### Changed
-- Log one startup note pointing at **Unison** instead of bridging crit attributes inside this mod.
+Crit merging left this mod and moved to Unison.
 
 ### Removed
-- Remove the `crit` package (`UnifiedCritNormalizer`, `UnifiedCritEvents`, `CuriosCritCompat`) and `UnifiedCritNormalizerTest`; universal crit attribute unification now ships as **Unison** (`unison-0.1.0+`).
+- **Crit merging**: This mod no longer merges crit chance and crit damage bonuses from supported gear and Curios into one attribute. Unison does that now.
+
+### Changed
+- **Startup note**: The game writes one line to the log at startup that points at Unison, so you know where the feature went.
+- **Updating**: If you relied on merged crit stats, install Unison 0.1.0 or newer next to this mod. Nothing else here depends on it.
 
 ## [1.2.0] - 2026-11-28
 
+New players no longer get three loose guidebooks on their first login.
+
 ### Added
-- Add `StarterGuideBookBlocker`: pre-mark `spell_reaction:guide_book` at `EventPriority.HIGHEST` on `PlayerLoggedInEvent` and sweep loose `patchouli:guide_book`, `ars_nouveau:worn_notebook`, and `enigmaticlegacy:the_acknowledgment` once per player, keeping `eccentrictome:tome`, spell books, gear, and curios.
+- **Starter books**: A Patchouli guide, the Ars Nouveau notebook, and Enigmatic Legacy's Acknowledgment no longer arrive alongside the Eccentric Tome.
+- **Existing characters**: The same sweep runs once for characters that already exist and clears loose copies out of their inventory.
+- **What stays**: The Eccentric Tome, spell books, gear, and curios are kept, and books stored inside the Tome stay there.
+- **Server side**: The sweep runs at login on the server, so a client without the mod still gets it.
 
 ## [1.1.0] - 2026-11-28
 
+A verification build: the same fixes, checked in a running game.
+
 ### Changed
-- Verify live 1.20.1 / Forge 47.4.29 loading of `clam_conditions`, `bottle_recipe`, `gun_conditions`, `compat_gem_*`, `fabled_table_ancient_material`, `spell_loot_7_tier_distribution`, and `UnifiedCritModule` for the pre-release final build.
-- Synchronize the version across `gradle.properties`, `mods.toml`, and `hollowrealm-tweaks-manifest.json`.
+- **Live check**: The patches in this build were loaded in a live 1.20.1 / Forge 47.4.29 game and confirmed to apply, not just to compile.
+- **Version numbers**: The version the game reports now matches the version on the download page.
+- **No behaviour change**: The fixes and the values they use are the same as the previous build.
 
 ## [1.0.0] - 2026-11-26
 
+Crit chance and crit damage bonuses from different mods now add up in one place.
+
 ### Added
-- Bridge secondary crit-rate (`eeeabsmobs:crit_chance`, `gtbcs_spell_lib:spell_crit_chance`, `l2damagetracker:crit_rate`) and crit-damage (`cataclysm:additional_critical_damage`, `gtbcs_spell_lib:spell_crit_damage`, `irons_lib:crit_damage`, `l2damagetracker:crit_damage`, `obscure_api:critical_damage`) modifiers onto `attributeslib:crit_chance` and `attributeslib:crit_damage`, replacing `fusedcritical`.
-- Zero each secondary attribute with a transient `-1.0 MULTIPLY_TOTAL` modifier so ApothicAttributes rolls every crit, over-crit tier, and particle once.
-- Stay dormant when `attributeslib` is absent or legacy `fusedcritical` is installed, and follow Curios equipment changes when `curios` is loaded.
-- Add the `UnifiedCritNormalizerTest` JUnit 5 suite.
+- **Crit chance**: Bonuses from supported gear and Curios feed one shared crit chance attribute instead of sitting in separate stats that only some mods read.
+- **Crit damage**: The same for crit damage bonuses from the same sources.
+- **One roll**: ApothicAttributes rolls each crit, over-crit tier, and particle once instead of once per source.
+- **Curios**: Swapping a Curio updates the total, because the merge follows equipment changes.
+- **Safety**: The merge stays off when ApothicAttributes is absent or an older crit-unifying mod is installed.
 
 ## [0.4.0] - 2026-11-24
 
-### Added
-- Accept `apotheosis:ancient_material` at the Fabled Reforging Table through `FabledReforgingTableTileMixin`, `FabledReforgingMenuMixin`, `FabledResultSlotMixin`, and `FabledAncientReforgingHelper`, leaving `fallen_gems_affixes:fabled_material` behavior intact.
-- Roll three deterministic Ancient choices and charge Apotheosis' scaled sigil, material, and single-level XP costs.
-- Apply a seven-tier spell rarity table (`RandomizeSpellFunctionMixin`, `SpellRarityDistribution`) with default weights `0.22 / 0.22 / 0.20 / 0.16 / 0.11 / 0.06 / 0.03`, clamped to each spell's valid rarity band.
-- Read weights from `config/hollowrealm-tweaks-spell-rarities.json` and fall back to the defaults when the file is missing or invalid.
+Ancient Material works at the Fabled Reforging Table, and scrolls roll on a full rarity table.
 
-### Changed
-- Gate all four Mixins on installed mod versions and target class SHA-256 fingerprints in `HRTweaksMixinPlugin`.
+### Added
+- **Ancient Material**: The Fabled Reforging Table now accepts Ancient Material, not only Fabled material.
+- **Three choices**: Each roll offers three Ancient choices, and you pay the same sigil, material, and single-level XP that Apotheosis' own reforging menu charges.
+- **Scroll rarity**: Scrolls now roll on a seven-tier rarity table, so Mythic and Ancient scrolls get weights instead of falling outside the table.
+- **Rarity bands**: Each spell still rolls only inside its own rarity band, so an early chest cannot hand out a top-tier scroll.
+- **Weights file**: Weights are read from `config/hollowrealm-tweaks-spell-rarities.json`. Without that file, the built-in weights apply.
+- **Fabled material**: Reforging with Fabled material behaves exactly as it did before.
 
 ## [0.3.0] - 2026-11-21
 
-### Added
-- Gate `gems/compat/spell_lightning.json` with `forge:mod_loaded("additional_attributes")` when `additional_attributes` is absent.
-- Strip the unguarded `additional_attributes:innate_spell/irons_spellbooks/devour` bonus from `gems/compat/hemolith_shard.json` while keeping both `irons_spellbooks` bonuses, so the gem and its extra bonuses register.
-- Disable `extra_gem_bonuses/compat/hemolith_shard_leggings.json` with `forge:false` when `traveloptics` no longer provides `traveloptics:assassin`.
-- Add `CompatGemPatchTest`.
+Both broken compat gems load again, and one load-order failure is gone.
 
 ### Fixed
-- Fall back to `LoadingModList` when `ModList` is not populated yet.
+- **Lightning gem**: The compat lightning gem now loads only when the mod it takes bonuses from is installed, instead of failing on every load.
+- **Hemolith shard**: The shard keeps its Iron's Spellbooks bonuses and drops only the bonus that pointed at a missing mod, so the gem registers again.
+- **Hemolith leggings**: One leggings bonus pointed at an effect Traveloptics no longer provides. That single bonus is now off and the item loads.
+- **Load order**: A patch could read the mod list before Forge finished filling it. It now falls back to the loading list, so the fix applies either way.
 
 ## [0.2.1] - 2026-11-19
 
-### Added
-- Document every patch and resource fingerprint in `hollowrealm-tweaks-manifest.json`.
+Quieter logs, a wider Forge range, and fewer silent failures.
 
 ### Changed
-- Resolve and hash target resources once per JVM in `HollowRealmTweaks.OverrideResolver` instead of on every `AddPackFindersEvent`.
-- Set `displayTest` so server-data-only installs do not fail version matching, and widen the Forge range to `[47.4.16, 48)`.
+- **Forge range**: The mod now accepts Forge 47.4.16 and newer in the 47.x series, instead of a single narrow range.
+- **Joining servers**: A client without the mod no longer fails the server's version check.
+- **Repeat loads**: Each target file is read and checked once per game launch instead of on every reload.
 
 ### Fixed
-- Check `Files.isRegularFile` before reading an optional resource, removing `NoSuchFileException` warnings.
-- Preserve an existing `conditions` array in `GunAffixPatch.addScgunsCondition` instead of replacing it.
-- Normalize trailing slashes on `prefix` in `CompatPackResources.listResources`.
+- **Log noise**: An optional file that is not there no longer prints a warning at startup.
+- **Gun affixes**: Adding the Scguns check no longer wipes conditions those affixes already had.
 
 ## [0.2.0] - 2026-11-19
 
+The Bottle of Annihilation recipe comes back, and gun affixes stop breaking without Scguns.
+
 ### Added
-- Restore `legendary_monsters:recipes/bottle_of_annihilation.json` (8 bottles) when `legendary_delicacies` shadows it with `minecraft:air`.
-- Add `forge:mod_loaded("scguns")` conditions to the four gun attribute affixes in `fallen_gems_affixes` when Scguns is absent and Placebo `8.6.3` is loaded.
+- **Bottle of Annihilation**: When Legendary Delicacies replaces the recipe with an empty output, the eight-bottle recipe is put back.
+- **Gun affixes**: The four gun affixes in Fallen Gems & Affixes are now marked as Scguns-only, so they are skipped when Scguns is absent.
+- **Other affixes**: Affixes that do not need Scguns keep their values, and nothing else in that file changes.
 
 ## [0.1.0] - 2026-11-16
 
+First release: shipwreck clams drop again.
+
 ### Added
-- Rewrite the three `neoforge:loot_table_id` conditions in `crittersandcompanions:loot_modifiers/inject_clams.json` to `forge:loot_table_id`, keeping the 10% chance and the original tables.
-- Register audited overrides as an in-memory `SERVER_DATA` pack (`hollowrealm_tweaks:compat`) at `TOP` priority, skipping any resource that does not match its SHA-256.
+- **Clam drops**: Critters and Companions wrote its loot conditions in a format Forge 1.20.1 cannot read, so clams never dropped. The conditions are rewritten at load.
+- **Chance unchanged**: The drop chance and the loot tables stay exactly as that mod shipped them.
+- **In memory**: Repaired files exist only for the running game. Nothing on disk is edited.
+- **Version check**: Each repaired file is checked against the copy it was audited for. Anything that does not match is left alone.
