@@ -25,7 +25,9 @@ public final class HollowRealmTweaks {
 
     public HollowRealmTweaks() {
         FMLJavaModLoadingContext.get().getModEventBus().addListener(this::addCompatibilityPack);
-        io.github.winking114.hollowrealm.tweaks.crit.UnifiedCritEvents.register();
+        if (!ModList.get().isLoaded("unison")) {
+            LOGGER.info("[HollowRealm Tweaks] Crit unification is now provided by 'unison' (install unison-0.1.0+ if needed).");
+        }
         io.github.winking114.hollowrealm.tweaks.starter.StarterGuideBookBlocker.register();
     }
 
