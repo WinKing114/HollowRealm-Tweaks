@@ -1,44 +1,23 @@
 <h1>HollowRealm Tweaks</h1>
 
-<p style="text-align:center;">
-  <img src="https://img.shields.io/badge/Minecraft-1.20.1-5b9c51?style=flat" alt="Minecraft 1.20.1" />
-  <img src="https://img.shields.io/badge/Forge-47.x-5b9c51?style=flat" alt="Forge 47.x" />
-  <img src="https://img.shields.io/badge/Side-Client%20%26%20Server-5b9c51?style=flat" alt="Client and server" />
-  <img src="https://img.shields.io/badge/License-All%20Rights%20Reserved-5b9c51?style=flat" alt="All Rights Reserved" />
-</p>
+<p><img src="https://raw.githubusercontent.com/intergrav/devins-badges/0a3449fd26bf1375d2c5c26f096c8f30aa358766/assets/cozy/supported/forge_64h.png" alt="Forge" height="44"> <a href="https://www.curseforge.com/minecraft/mc-mods/hollowrealm-tweaks/files"><img src="https://raw.githubusercontent.com/intergrav/devins-badges/0a3449fd26bf1375d2c5c26f096c8f30aa358766/assets/cozy/available/curseforge_64h.png" alt="Files on CurseForge" height="44"></a></p>
 
-<p><strong>A compatibility layer for a Minecraft 1.20.1 Forge modpack.</strong> The mods in a large pack each work fine alone. Installed together, their data files start to disagree, and things like clam drops, a crafting recipe, or a gem bonus quietly stop working. This mod repairs those files while the game loads, and puts every drop rate, recipe, and stat value back where the original mod left it.</p>
-<p>It is built for pack makers and server owners. Players who join a server that runs it have nothing to configure.</p>
+<p>Shipwreck chests can roll clams again, and the Bottle of Annihilation has a working recipe when Legendary Delicacies and Legendary Monsters are installed together.</p>
 
-<h2>What It Does</h2>
-<hr />
-<p>Installing this mod does not change what your game contains. It reads the data files the other mods ship, corrects the entries that cannot load in this combination, and serves the corrected copies for that session only. Your <code>mods</code> folder and the original files are never edited, and no value is tuned along the way.</p>
+<h2>Loot and crafting</h2>
+
 <ul>
-  <li><strong>Clam drops</strong>: Critters and Companions ships loot conditions in a format Forge 1.20.1 cannot read, so shipwreck clams never dropped. They drop again, at the same chance and from the same tables.</li>
-  <li><strong>Bottle of Annihilation</strong>: Legendary Delicacies replaces Legendary Monsters' recipe with an empty output, so the bottle could not be crafted. The eight-bottle recipe comes back whenever that empty override is present.</li>
-  <li><strong>Gun affixes</strong>: Four gun affixes in Fallen Gems &amp; Affixes failed to load when Scguns was not installed. They are marked as Scguns-only now, so they are skipped without Scguns and the other affixes keep their values.</li>
-  <li><strong>Compat gems</strong>: Two gems expect bonuses from a mod this pack does not ship, so they broke on load. The one that cannot work is disabled, the other loses only the missing bonus, and both gems register again.</li>
-  <li><strong>Hemolith leggings</strong>: One leggings bonus pointed at an effect Traveloptics no longer provides, which threw while the game was registering content. That single bonus is off now.</li>
-  <li><strong>Ancient Material</strong>: The Fabled Reforging Table only accepted Fabled material. It takes Ancient Material too, offers three Ancient choices per roll, and charges the same sigil, material, and single-level XP as Apotheosis' own reforging menu.</li>
-  <li><strong>Scroll rarity</strong>: Iron's Spellbooks' rarity table stops at Legendary, so Forbidden Tiers' Mythic and Ancient scrolls had no weights. A seven-tier table applies instead, and each spell stays inside its own rarity band.</li>
-  <li><strong>Starter books</strong>: New players received a Patchouli guide, the Ars Nouveau notebook, and Enigmatic Legacy's Acknowledgment on top of the Eccentric Tome. Those three are blocked now and swept once from existing inventories; the Tome, spell books, gear, and curios stay.</li>
+  <li>Critters and Companions uses its original clam drop chance once Forge can read the loot condition.</li>
+  <li>Use Ancient Material at the Fabled Reforging Table to choose from three Ancient rolls at the usual sigil, material and XP costs.</li>
+  <li>Keep the Eccentric Tome as your starter guide. The cleanup also removes loose copies of the three covered guides from existing inventories once.</li>
 </ul>
 
-<h2>Compatibility &amp; Safety</h2>
-<hr />
-<p>Every target mod is optional. Before a patch runs, it checks that its target is installed and still in the shape the patch was written for. When the target mod is missing, updated, or already fixed, that patch skips itself and touches nothing else. Nothing is required beyond Forge and Minecraft.</p>
-<p>The data patches and the starter book cleanup run on the server. Add the jar to clients as well if you use the Fabled Reforging Table integration, because that patch edits menu code that runs on both sides. A client without the mod can still join a server that has it.</p>
-
 <h2>Installation</h2>
-<hr />
-<p>Put the jar in <code>mods/</code> on the server. Add it to clients too if you want Ancient Material to work at the Fabled Reforging Table. No other setup is needed: the fixes apply at load and there is nothing to enable in game.</p>
-<p>Scroll weights are optional. Drop <code>config/hollowrealm-tweaks-spell-rarities.json</code> in place to set your own; without that file the built-in weights apply.</p>
 
-<h2>Links</h2>
-<hr />
-<p>Changelog and source: <a href="https://github.com/WinKing114/HollowRealm-Tweaks" rel="nofollow">github.com/WinKing114/HollowRealm-Tweaks</a>. Downloads and version history: <a href="https://www.curseforge.com/minecraft/mc-mods/hollowrealm-tweaks/files" rel="nofollow">CurseForge</a>. If a mod update breaks something this page says is fixed, open an issue with your <code>latest.log</code> and the mod versions you run.</p>
-<p>Crash-level code fixes for the same pack live in <a href="https://www.curseforge.com/minecraft/mc-mods/hollowrealm-fixes" rel="nofollow">HollowRealm Fixes</a>.</p>
+<p>Use Minecraft 1.20.1, Forge 47.x and Java 17. Install on the server for loot and recipe repairs. Install on clients as well for the Fabled Reforging Table integration.</p>
 
-<h2>License &amp; Credits</h2>
-<hr />
-<p><strong>All Rights Reserved.</strong> Independent third-party compatibility project, not affiliated with the authors of the target mods. Builds contain no upstream mod code or assets.</p>
+<p><a href="https://github.com/WinKing114/HollowRealm-Tweaks">Source</a> · <a href="https://github.com/WinKing114/HollowRealm-Tweaks/issues">Report an issue</a></p>
+
+<p><a href="https://www.paypal.com/donate/?business=dubole114%40gmail.com"><img src="https://raw.githubusercontent.com/intergrav/devins-badges/0a3449fd26bf1375d2c5c26f096c8f30aa358766/assets/cozy/donate/paypal-singular_64h.png" alt="Support the project on PayPal" height="44"></a></p>
+
+<p>All rights reserved.</p>
