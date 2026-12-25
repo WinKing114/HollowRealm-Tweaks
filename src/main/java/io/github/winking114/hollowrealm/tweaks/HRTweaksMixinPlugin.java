@@ -2,9 +2,6 @@ package io.github.winking114.hollowrealm.tweaks;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -31,7 +28,7 @@ public final class HRTweaksMixinPlugin implements IMixinConfigPlugin {
     private static final List<String> ANCIENT_REFORGING_VERSIONS = List.of("1.3");
     // fallen_gems_affixes-1.20.1-2.1.5.jar declares 1.20.1-2.1.4 in mods.toml.
     private static final List<String> FGA_VERSIONS = List.of("1.20.1-2.1.4", "1.20.1-2.1.5");
-    private static final List<String> ISS_VERSIONS = List.of("1.20.1-3.16.4");
+    private static final List<String> ISS_VERSIONS = List.of("1.20.1-3.16.4", "1.20.1-3.16.5");
     // forbidden_tiers-1.20.1-1.0.1.jar declares 1.0.0 in mods.toml.
     private static final List<String> FORBIDDEN_TIERS_VERSIONS = List.of("1.0.0", "1.0.1");
 
@@ -46,6 +43,10 @@ public final class HRTweaksMixinPlugin implements IMixinConfigPlugin {
 
     static final String RANDOMIZE_SPELL_CLASS = "io/redspace/ironsspellbooks/loot/RandomizeSpellFunction.class";
     static final String RANDOMIZE_SPELL_SHA256 = "d5cfcd8f93dc8ca9833820389fcccb55cc2cda7feedeffff77177d74f830efb3";
+    static final String RANDOMIZE_SPELL_SHA256_3_16_5 = "510c40788f7077a6505b65a86eb843232d601402e914ddd5ba5a90a6f8a9b5d2";
+    static final Map<String, String> RANDOMIZE_SPELL_SHA256_BY_VERSION = Map.of(
+            "1.20.1-3.16.4", RANDOMIZE_SPELL_SHA256,
+            "1.20.1-3.16.5", RANDOMIZE_SPELL_SHA256_3_16_5);
 
     private static final ResourceLookup DEFAULT_LOOKUP = path -> {
         try (InputStream stream = MixinService.getService().getResourceAsStream(path)) {
@@ -116,6 +117,21 @@ public final class HRTweaksMixinPlugin implements IMixinConfigPlugin {
 
     private Decision evaluate(String mixinClassName) {
         String name = shortName(mixinClassName);
+        if ("StarterPlayerLoadMixin".equals(name)) {
+            boolean partner = "1.1.2".equals(versions().get("spell_reaction")) || "4.12.7".equals(versions().get("ars_nouveau"));
+            return new Decision(partner, partner ? "Observe vanilla save load only for the starter grant path"
+                    : "No audited starter book provider installed", false);
+        }
+        if ("SpellReactionStarterGrantMixin".equals(name)) {
+            Decision gate = gate("spell_reaction", List.of("1.1.2"));
+            return gate != null ? gate : checkClassHash("com/inolia_zaicek/spell_reaction/event/GuideBookEvent.class",
+                    "7b68aeceb3058420439c29fd9626205dbef61430a6da03f18c25240619998338", "Audited automatic Spell Reaction grant only");
+        }
+        if ("ArsStarterGrantMixin".equals(name)) {
+            Decision gate = gate("ars_nouveau", List.of("4.12.7"));
+            return gate != null ? gate : checkClassHash("com/hollingsworth/arsnouveau/common/event/EventHandler.class",
+                    "01c0a5f46fc40cfc1051ab22ae1a578f3b1f37d932e84ea5e77cb4461294acff", "Audited automatic Ars Nouveau grant only");
+        }
         if ("FabledReforgingTableTileMixin".equals(name)
                 || "FabledReforgingMenuMixin".equals(name)
                 || "FabledResultSlotMixin".equals(name)) {
@@ -140,7 +156,8 @@ public final class HRTweaksMixinPlugin implements IMixinConfigPlugin {
                     gate("irons_spellbooks", ISS_VERSIONS),
                     gate("forbidden_tiers", FORBIDDEN_TIERS_VERSIONS));
             if (gate != null) return gate;
-            return checkClassHash(RANDOMIZE_SPELL_CLASS, RANDOMIZE_SPELL_SHA256,
+            String expectedSha = RANDOMIZE_SPELL_SHA256_BY_VERSION.get(versions().get("irons_spellbooks"));
+            return checkClassHash(RANDOMIZE_SPELL_CLASS, expectedSha,
                     "RandomizeSpellFunction applies configured 7-tier rarity weights across ISS + Forbidden Tiers");
         }
         return new Decision(false, "unrecognized mixin class " + name, true);
@@ -170,7 +187,7 @@ public final class HRTweaksMixinPlugin implements IMixinConfigPlugin {
             if (bytes == null) {
                 return new Decision(false, "target class missing: " + classPath, true);
             }
-            String actual = sha256Hex(bytes);
+            String actual = ResourceFingerprint.sha256Hex(bytes);
             if (!expectedSha256.equals(actual)) {
                 return new Decision(false, "bytecode fingerprint mismatch for " + classPath + " (actual=" + actual + ")", true);
             }
@@ -193,15 +210,6 @@ public final class HRTweaksMixinPlugin implements IMixinConfigPlugin {
             installedVersions = Map.copyOf(collected);
         }
         return collected;
-    }
-
-    private static String sha256Hex(byte[] bytes) {
-        try {
-            byte[] digest = MessageDigest.getInstance("SHA-256").digest(bytes);
-            return HexFormat.of().formatHex(digest);
-        } catch (NoSuchAlgorithmException ex) {
-            throw new IllegalStateException("SHA-256 unavailable", ex);
-        }
     }
 
     private static String shortName(String fqn) {

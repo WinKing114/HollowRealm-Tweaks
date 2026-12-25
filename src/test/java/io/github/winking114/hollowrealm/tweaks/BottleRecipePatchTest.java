@@ -7,10 +7,12 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class BottleRecipePatchTest {
     private byte[] fixture(String name) throws Exception {
-        try (var input = getClass().getResourceAsStream("/fixtures/" + name)) {
-            assertNotNull(input);
-            return input.readAllBytes();
-        }
+        return LocalBottleInput.read("bottle-correct.json".equals(name) ? "HR_REAL_LEGENDARY" : "HR_REAL_DELICACIES");
+    }
+
+    @Test void inventedCollisionDoesNotReplaceAnyRecipe() {
+        assertTrue(BottleRecipePatch.apply("{\"result\":\"example:output\"}".getBytes(StandardCharsets.UTF_8),
+                "{\"result\":\"example:other\"}".getBytes(StandardCharsets.UTF_8)).isEmpty());
     }
 
     @Test void restoresTheExactAuthorRecipeOnlyForTheAuditedCollision() throws Exception {

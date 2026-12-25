@@ -1,127 +1,80 @@
 package io.github.winking114.hollowrealm.tweaks.starter;
 
-import com.mojang.logging.LogUtils;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.Collections;
+import java.util.HexFormat;
+import java.util.Set;
+import java.util.WeakHashMap;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraft.world.level.storage.LevelResource;
 import net.minecraftforge.registries.ForgeRegistries;
-import org.slf4j.Logger;
 
-import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
-
-/**
- * Ensures new players receive only Eccentric Tome instead of loose mod guide books.
- * <ul>
- *   <li>Pre-marks {@code spell_reaction:guide_book} on login at HIGHEST priority before
- *       {@code spell_reaction}'s NORMAL-priority {@code GuideBookEvent} runs.</li>
- *   <li>Runs a one-time first-join inventory sweep (2 ticks after login) to remove any
- *       stray loose guide books while preserving {@code eccentrictome:tome}, spell books,
- *       and all starter equipment/curios. Never repeats on subsequent logins.</li>
- * </ul>
- */
+/** Filters audited starter grants before insertion. Never searches or changes inventory. */
 public final class StarterGuideBookBlocker {
-    private static final Logger LOGGER = LogUtils.getLogger();
-    static final String SPELL_REACTION_TAG = "spell_reaction:guide_book";
-    static final String CLEANUP_DONE_TAG = "hollowrealm:starter_guide_cleanup_v1";
+    private static final String SPELL_BOOK = "spell_reaction:spell_reaction_guide";
+    private static final ResourceLocation TOME = new ResourceLocation("hollowrealm", "starter_eccentric_tome");
+    private static final ResourceLocation ADVANCEMENT = new ResourceLocation("hollowrealm", "advancements/starter_eccentric_tome.json");
+    private static final ResourceLocation LOOT = new ResourceLocation("hollowrealm", "loot_tables/starter_eccentric_tome.json");
+    private static final String ADVANCEMENT_SHA = "0c418c01bb15f65ba5704658ab95400d123ad8b776f714c23c154d8b5ec2085f";
+    private static final String LOOT_SHA = "636ba7c3f4e4a0a68d50af32270a42b61ed746eb16af6ad0b259e2bedd989d5a";
+    private static final Set<ServerPlayer> NEW = Collections.newSetFromMap(new WeakHashMap<>());
 
-    private static final Set<String> LOOSE_GUIDE_BOOK_IDS = Set.of(
-            "patchouli:guide_book",
-            "ars_nouveau:worn_notebook",
-            "enigmaticlegacy:the_acknowledgment"
-    );
+    private StarterGuideBookBlocker() {}
 
-    private final Map<UUID, Integer> pendingCleanups = new ConcurrentHashMap<>();
-
-    private StarterGuideBookBlocker() {
+    /** Called only after vanilla attempted both the embedded and per-player data load. */
+    public static void observeLoad(ServerPlayer player, CompoundTag loaded) {
+        NEW.remove(player);
+        if (loaded != null || player.getServer() == null) return;
+        var server = player.getServer();
+        var id = player.getUUID().toString();
+        if (noPlayerFiles(server.getWorldPath(LevelResource.ROOT), id)) NEW.add(player);
     }
 
-    public static void register() {
-        MinecraftForge.EVENT_BUS.register(new StarterGuideBookBlocker());
-        LOGGER.info("[HollowRealm Tweaks] ENABLED StarterGuideBookBlocker (Eccentric Tome only starter)");
+    public static void finishLogin(ServerPlayer player) {
+        NEW.remove(player);
     }
 
-    @SubscribeEvent(priority = EventPriority.HIGHEST)
-    public void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
-        Player player = event.getEntity();
-        if (player.level().isClientSide() || !(player instanceof ServerPlayer serverPlayer)) {
-            return;
-        }
-        CompoundTag persisted = getOrCreatePersisted(serverPlayer);
-        if (!persisted.getBoolean(SPELL_REACTION_TAG)) {
-            persisted.putBoolean(SPELL_REACTION_TAG, true);
-        }
-        if (!persisted.getBoolean(CLEANUP_DONE_TAG)) {
-            pendingCleanups.put(serverPlayer.getUUID(), 2);
-        }
+    static boolean noPlayerFiles(Path root, String id) {
+        return Files.notExists(root.resolve("playerdata").resolve(id + ".dat"))
+                && Files.notExists(root.resolve("playerdata").resolve(id + ".dat_old"))
+                && Files.notExists(root.resolve("stats").resolve(id + ".json"))
+                && Files.notExists(root.resolve("advancements").resolve(id + ".json"));
     }
 
-    @SubscribeEvent
-    public void onPlayerTick(TickEvent.PlayerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || event.player.level().isClientSide()) {
-            return;
-        }
-        if (!(event.player instanceof ServerPlayer serverPlayer)) {
-            return;
-        }
-        UUID uuid = serverPlayer.getUUID();
-        Integer remaining = pendingCleanups.get(uuid);
-        if (remaining == null) {
-            return;
-        }
-        if (remaining > 0) {
-            pendingCleanups.put(uuid, remaining - 1);
-            return;
-        }
-        pendingCleanups.remove(uuid);
-        CompoundTag persisted = getOrCreatePersisted(serverPlayer);
-        if (persisted.getBoolean(CLEANUP_DONE_TAG)) {
-            return;
-        }
-        int removed = stripLooseGuideBooks(serverPlayer.getInventory());
-        persisted.putBoolean(CLEANUP_DONE_TAG, true);
-        if (removed > 0) {
-            serverPlayer.inventoryMenu.broadcastChanges();
-            LOGGER.info("[HollowRealm Tweaks] Removed {} stray starter guide book(s) for {}",
-                    removed, serverPlayer.getGameProfile().getName());
-        }
+    public static boolean suppress(Player player, ItemStack stack, boolean spellReaction) {
+        if (!(player instanceof ServerPlayer serverPlayer) || !NEW.contains(serverPlayer)
+                || stack.isEmpty() || stack.getCount() != 1) return false;
+        var id = ForgeRegistries.ITEMS.getKey(stack.getItem());
+        if (id == null || !expectedGrant(id.toString(), stack.getTag(), spellReaction)) return false;
+        var server = serverPlayer.getServer();
+        if (server == null || !ForgeRegistries.ITEMS.containsKey(new ResourceLocation("eccentrictome", "tome"))) return false;
+        var advancement = server.getAdvancements().getAdvancement(TOME);
+        return advancement != null && !serverPlayer.getAdvancements().getOrStartProgress(advancement).isDone()
+                && matches(serverPlayer, ADVANCEMENT, ADVANCEMENT_SHA) && matches(serverPlayer, LOOT, LOOT_SHA);
     }
 
-    static int stripLooseGuideBooks(Inventory inventory) {
-        int removed = 0;
-        for (int i = 0; i < inventory.getContainerSize(); i++) {
-            ItemStack stack = inventory.getItem(i);
-            if (stack.isEmpty()) {
-                continue;
-            }
-            ResourceLocation key = ForgeRegistries.ITEMS.getKey(stack.getItem());
-            if (key != null && isLooseGuideBookId(key.toString())) {
-                inventory.setItem(i, ItemStack.EMPTY);
-                removed++;
-            }
-        }
-        return removed;
+    static boolean expectedGrant(String item, CompoundTag tag, boolean spellReaction) {
+        if (!spellReaction) return "ars_nouveau:worn_notebook".equals(item) && (tag == null || tag.isEmpty());
+        return "patchouli:guide_book".equals(item) && tag != null && tag.size() == 1
+                && SPELL_BOOK.equals(tag.getString("patchouli:book"));
     }
 
-    public static boolean isLooseGuideBookId(String itemId) {
-        return itemId != null && LOOSE_GUIDE_BOOK_IDS.contains(itemId);
-    }
-
-    private static CompoundTag getOrCreatePersisted(ServerPlayer player) {
-        CompoundTag root = player.getPersistentData();
-        if (!root.contains(Player.PERSISTED_NBT_TAG, CompoundTag.TAG_COMPOUND)) {
-            root.put(Player.PERSISTED_NBT_TAG, new CompoundTag());
+    private static boolean matches(ServerPlayer player, ResourceLocation id, String expected) {
+        var resource = player.getServer().getResourceManager().getResource(id);
+        if (resource.isEmpty()) return false;
+        try (var stream = resource.get().open()) {
+            var bytes = stream.readNBytes(32769);
+            return bytes.length <= 32768 && expected.equals(HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes)));
+        } catch (IOException | NoSuchAlgorithmException e) {
+            return false;
         }
-        return root.getCompound(Player.PERSISTED_NBT_TAG);
     }
 }

@@ -8,8 +8,8 @@ group = 'io.github.winking114.hollowrealm.tweaks'
 base.archivesName = 'HollowRealm-Tweaks'
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
-def mcLibs = file('C:/Users/WinKing/Documents/.minecraft/libraries')
-def instanceMods = file('C:/Users/WinKing/Documents/.minecraft/versions/HollowRealm/mods')
+def mcLibs = file(providers.environmentVariable('HR_MC_LIBRARIES').orElse('../deps/libraries').get())
+def instanceMods = file(providers.environmentVariable('HR_COMPILE_MODS').orElse('../deps/mods').get())
 def externalModJars = files(
     new File(mcLibs, 'org/spongepowered/mixin/0.8.5/mixin-0.8.5.jar'),
     new File(instanceMods, '[神化] Apotheosis-1.20.1-7.4.8.jar'),
@@ -37,7 +37,10 @@ minecraft {
     }
 }
 
-repositories { mavenCentral() }
+repositories {
+    mavenCentral()
+    maven { url = 'https://repo.spongepowered.org/maven' }
+}
 dependencies {
     minecraft 'net.minecraftforge:forge:1.20.1-47.4.29'
     compileOnly externalModJars
@@ -59,6 +62,7 @@ tasks.named('test', Test) {
 tasks.named('jar', Jar) {
     preserveFileTimestamps = false
     reproducibleFileOrder = true
+    from('LICENSE-core-tooltip')
     manifest.attributes(
         'Implementation-Title': 'HollowRealm Tweaks',
         'Implementation-Version': project.version,
@@ -66,17 +70,3 @@ tasks.named('jar', Jar) {
     )
     finalizedBy 'reobfJar'
 }
-
-// A separate test-only mod. It is never included in the deliverable JAR.
-sourceSets {
-    probe {
-        compileClasspath += sourceSets.main.compileClasspath
-        runtimeClasspath += output + compileClasspath
-    }
-}
-tasks.register('probeJar', Jar) {
-    archiveBaseName = 'hollowrealm-tweaks-probe'
-    from sourceSets.probe.output
-    finalizedBy 'reobfProbeJar'
-}
-reobf { probeJar {} }

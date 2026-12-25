@@ -8,7 +8,10 @@
     "FabledReforgingTableTileMixin",
     "FabledReforgingMenuMixin",
     "FabledResultSlotMixin",
-    "RandomizeSpellFunctionMixin"
+    "RandomizeSpellFunctionMixin",
+    "StarterPlayerLoadMixin",
+    "SpellReactionStarterGrantMixin",
+    "ArsStarterGrantMixin"
   ],
   "client": [],
   "injectors": {

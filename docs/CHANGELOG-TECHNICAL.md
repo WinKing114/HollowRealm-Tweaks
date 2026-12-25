@@ -4,6 +4,25 @@
 
 All notable changes to **HollowRealm Tweaks** (`hollowrealm_tweaks`) are documented here.
 
+## [1.4.0] - 2026-12-25
+
+### Added
+
+- Add client-side `NormalItemTooltipBorderColor` fallback listener (with `-Dhollowrealm.tweaks.disableRarityBorder=true` opt-out and `LICENSE-core-tooltip` notice) that only tints untouched default tooltip borders and defers to custom listeners, dedicated frames, and legacy Core handlers.
+- Add `MigrationAdvice` to log a one-time startup advisory when partial upgrades leave `crittersandcompanions` without HollowRealm Core `2.7.0+` or `fallen_gems_affixes` without Unison `0.2.0+`.
+- Add `StarterPlayerLoadMixin` (hooking `PlayerList.load`/`m_11224_` and `placeNewPlayer`/`m_11261_`) and `@Pseudo` `SpellReactionStarterGrantMixin` / `ArsStarterGrantMixin`, all version- and class-SHA-256-gated in `HRTweaksMixinPlugin`.
+
+### Changed
+
+- Rework `StarterGuideBookBlocker` to track verified brand-new player load/login lifecycles (`observeLoad` / `finishLogin`) and filter only audited automatic `spell_reaction:spell_reaction_guide` and `ars_nouveau:worn_notebook` grants before insertion when the integrated `hollowrealm:starter_eccentric_tome` advancement and loot table match audited SHA-256 hashes; completely removes inventory sweeping (`stripLooseGuideBooks`).
+- Retain `bottle_recipe`, `fabled_table_ancient_material`, and `spell_loot_7_tier_distribution` (extending `HRTweaksMixinPlugin` to per-version SHA-256 verification for both Iron's Spellbooks `1.20.1-3.16.4` and `1.20.1-3.16.5`) while preserving the All Rights Reserved license boundary (`mods.toml` `license="All Rights Reserved"`).
+
+### Removed
+
+- Remove `ClamConditionPatch` (migrated to HollowRealm Core `2.7.0+`) and `GunAffixPatch` / `CompatGemPatch` (migrated to Unison `0.2.0+`) along with their bundled third-party JSON test fixtures; exact-byte recipe tests now use explicit local JAR inputs or synthetic fixtures.
+
+*Verification scope: Offline reproducible Gradle/Java 17 build against Forge `47.4.29` passes 22 / 22 JUnit 5 tests (0 failures, 0 errors), including `StarterGuideBookBlockerTest` and `HRTweaksMixinPluginTest` (covering both ISS `3.16.4` and `3.16.5` exact-hash gates). Isolated client and dedicated-server runtime verification is tracked separately by QA.*
+
 ## [1.3.0] - 2026-11-29
 
 ### Changed

@@ -2,6 +2,26 @@
 
 Player-facing notes for HollowRealm Tweaks, newest first. The engineering record lives in [docs/CHANGELOG-TECHNICAL.md](docs/CHANGELOG-TECHNICAL.md).
 
+## [1.4.0] - 2026-12-25
+
+Moves clam and Fallen Gems & Affixes compatibility to HollowRealm Core and Unison, adds client rarity tooltip border fallback, and replaces inventory guidebook sweeping with safe new-player starter-grant filtering.
+
+### Added
+
+- **Client rarity tooltip border fallback**: Tints untouched default item tooltip borders by rarity on the client without overriding custom border listeners, dedicated frames, or legacy Core border handlers. Can be disabled with `-Dhollowrealm.tweaks.disableRarityBorder=true`.
+- **Partial-upgrade startup diagnostics**: Logs a one-time migration notice when Critters and Companions is installed without HollowRealm Core `2.7.0+` or when Fallen Gems & Affixes is installed without Unison `0.2.0+`.
+
+### Changed
+
+- **Safe starter guidebook handling**: No longer scans or removes guidebooks from player inventories. Existing players keep all owned, renamed, enchanted, or NBT-tagged guidebooks intact; only audited automatic duplicate starter grants from Spell Reaction (`1.1.2`) and Ars Nouveau (`4.12.7`) are suppressed for verified brand-new players when the integrated starter Eccentric Tome reward is intact.
+- **Iron's Spellbooks 7-tier rarity gate**: Audits and supports both Iron's Spellbooks `1.20.1-3.16.4` and `1.20.1-3.16.5` with per-version class SHA-256 verification.
+- **License boundary**: Retains All Rights Reserved for HollowRealm Tweaks while shipping `LICENSE-core-tooltip` for the migrated client tooltip border component.
+- **Verification scope**: Offline reproducible Java 17 build and 22/22 JUnit 5 unit tests pass; isolated client and dedicated-server runtime verification is tracked separately by QA.
+
+### Removed
+
+- **Migrated data patches**: Shipwreck clam loot-condition repair moved to HollowRealm Core `2.7.0+`; Fallen Gems & Affixes gun affix and compat gem repairs moved to Unison `0.2.0+`.
+
 ## [1.3.0] - 2026-11-29
 
 Crit merging left this mod and moved to Unison.

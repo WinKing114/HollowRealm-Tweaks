@@ -124,8 +124,8 @@ public final class SpellRarityDistribution {
      * even for spells whose minimum rarity starts above Common.
      */
     public static int pickTargetRarityIndex(double quality, int minRarity, int maxRarity, double[] weights) {
-        int lo = Math.max(0, Math.min(TIER_COUNT - 1, minRarity));
-        int hi = Math.max(lo, Math.min(TIER_COUNT - 1, maxRarity));
+        int lo = clampTier(minRarity);
+        int hi = Math.max(lo, clampTier(maxRarity));
         double[] w = (weights != null && weights.length == TIER_COUNT) ? weights : DEFAULT_WEIGHTS;
         double clampedQuality = Math.max(0.0, Math.min(1.0, Double.isFinite(quality) ? quality : 0.0));
 
@@ -179,9 +179,7 @@ public final class SpellRarityDistribution {
 
     /** Fallback spell-pool weight supporting Mythic(5) and Ancient(6) without throwing IncompatibleClassChangeError. */
     public static int getSpellFilterWeight(int rarityValue) {
-        if (rarityValue < 0) return SPELL_FILTER_WEIGHTS[0];
-        if (rarityValue >= TIER_COUNT) return SPELL_FILTER_WEIGHTS[TIER_COUNT - 1];
-        return SPELL_FILTER_WEIGHTS[rarityValue];
+        return SPELL_FILTER_WEIGHTS[clampTier(rarityValue)];
     }
 
     public static int selectSpellLevel(AbstractSpell spell, float quality, RandomSource random) {

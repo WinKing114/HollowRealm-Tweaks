@@ -2,7 +2,7 @@
   "schema": 1,
   "modId": "hollowrealm_tweaks",
   "displayName": "HollowRealm Tweaks",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "packId": "hollowrealm_tweaks:compat",
   "packType": "SERVER_DATA",
   "packPosition": "TOP",
@@ -10,16 +10,14 @@
   "mixinPlugin": "io.github.winking114.hollowrealm.tweaks.HRTweaksMixinPlugin",
   "patches": [
     {
-      "id": "clam_conditions",
-      "layer": "SERVER_DATA",
-      "targetMod": "crittersandcompanions",
-      "resources": [
-        {
-          "path": "data/crittersandcompanions/loot_modifiers/inject_clams.json",
-          "sha256": "4273eaa880484a7f3b3ee8567d45b780929822f98b64a785a6ccbce054449355"
-        }
-      ],
-      "description": "Rewrite three neoforge:loot_table_id condition IDs to forge:loot_table_id while keeping original 10% drop chance and pools"
+      "id": "starter_guide_grant_filter",
+      "layer": "SERVER_RUNTIME",
+      "description": "Prevent only audited duplicate new-player Ars and Spell Reaction grants if the effective integrated tome reward is verified; never sweep inventory"
+    },
+    {
+      "id": "rarity_tooltip_border",
+      "layer": "CLIENT_RUNTIME",
+      "description": "Use rarity colors on untouched default borders only, respecting dedicated frames, custom color listeners, and the original Core listener"
     },
     {
       "id": "bottle_recipe",
@@ -34,71 +32,6 @@
         }
       ],
       "description": "Restore Legendary Monsters bottle_of_annihilation recipe (8 bottles) when shadowed by Legendary Delicacies air override"
-    },
-    {
-      "id": "gun_conditions",
-      "layer": "SERVER_DATA",
-      "targetMod": "fallen_gems_affixes",
-      "optionalDependency": "scguns",
-      "requiredLoader": "placebo@8.6.3",
-      "resources": [
-        {
-          "path": "data/fallen_gems_affixes/affixes/gun/attribute/bullet_damage.json",
-          "sha256": "1632d01fd3ea33d1140c2967c591ad4a3e82ee52ce7aeb4056cd9b9321166b0d"
-        },
-        {
-          "path": "data/fallen_gems_affixes/affixes/gun/attribute/projectile_speed.json",
-          "sha256": "c42ed1c13e5ce758e0133c308ced0099a2d2e2e57befdf58247fa08e4e83ada6"
-        },
-        {
-          "path": "data/fallen_gems_affixes/affixes/gun/attribute/reload_speed.json",
-          "sha256": "7cecd11d1f1442cfe72764d9c64b8b29d9e5a58d7ef7d94a98cd82d4e98660fe"
-        },
-        {
-          "path": "data/fallen_gems_affixes/affixes/gun/attribute/spread_reduction.json",
-          "sha256": "2985fd0ddae54448e9805b97c8294b88cc4e70f66bbc0c471c98a9198d11561f"
-        }
-      ],
-      "description": "Add forge:mod_loaded(scguns) condition to four optional gun attribute affixes when Scguns is absent"
-    },
-    {
-      "id": "compat_gem_spell_lightning",
-      "layer": "SERVER_DATA",
-      "targetMod": "fallen_gems_affixes",
-      "optionalDependency": "additional_attributes",
-      "resources": [
-        {
-          "path": "data/fallen_gems_affixes/gems/compat/spell_lightning.json",
-          "sha256": "2ef303f9a95d8c5d7bd4165fe25f7de115f5c2cfeab83df7ddc9e7181d092c10"
-        }
-      ],
-      "description": "Add forge:mod_loaded(additional_attributes) condition to compat/spell_lightning gem when additional_attributes is absent"
-    },
-    {
-      "id": "compat_gem_hemolith_shard",
-      "layer": "SERVER_DATA",
-      "targetMod": "fallen_gems_affixes",
-      "optionalDependency": "additional_attributes",
-      "resources": [
-        {
-          "path": "data/fallen_gems_affixes/gems/compat/hemolith_shard.json",
-          "sha256": "7e310acd45eaa6154a89ded4f69e1b4630ca4c14d928ec8309cc41d0cb1dbdf3"
-        }
-      ],
-      "description": "Strip additional_attributes:innate_spell/irons_spellbooks/devour bonus from compat/hemolith_shard gem when additional_attributes is absent while preserving both irons_spellbooks bonuses"
-    },
-    {
-      "id": "compat_extra_gem_bonus_hemolith_leggings",
-      "layer": "SERVER_DATA",
-      "targetMod": "fallen_gems_affixes",
-      "conflictMod": "traveloptics",
-      "resources": [
-        {
-          "path": "data/fallen_gems_affixes/extra_gem_bonuses/compat/hemolith_shard_leggings.json",
-          "sha256": "d17e0220769a120d7fddd4ce4ae14b14651adc9d7000b0db1ba3743b7c53dbb7"
-        }
-      ],
-      "description": "Override conditions with forge:false on extra_gem_bonuses/compat/hemolith_shard_leggings referencing removed traveloptics:assassin effect"
     },
     {
       "id": "fabled_table_ancient_material",
@@ -142,7 +75,11 @@
       "classes": [
         {
           "path": "io/redspace/ironsspellbooks/loot/RandomizeSpellFunction.class",
-          "sha256": "d5cfcd8f93dc8ca9833820389fcccb55cc2cda7feedeffff77177d74f830efb3"
+          "sha256": "d5cfcd8f93dc8ca9833820389fcccb55cc2cda7feedeffff77177d74f830efb3",
+          "sha256ByVersion": {
+            "1.20.1-3.16.4": "d5cfcd8f93dc8ca9833820389fcccb55cc2cda7feedeffff77177d74f830efb3",
+            "1.20.1-3.16.5": "510c40788f7077a6505b65a86eb843232d601402e914ddd5ba5a90a6f8a9b5d2"
+          }
         }
       ],
       "description": "Configure 7-tier spell loot rarity distribution (default 22/22/20/16/11/6/3) across Iron's Spellbooks and Forbidden Tiers Mythic/Ancient tiers"
